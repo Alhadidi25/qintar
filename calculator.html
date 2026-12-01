@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>الحاسبة | قِنطار</title>
-  <meta name="description" content="حاسبة قِنطار بواجهة سهلة تشبه حاسبة الهاتف، مع سجل عمليات محلي ورصيد قِنطار المحفوظ وأدوات علمية اختيارية.">
+  <meta name="description" content="حاسبة قِنطار اليومية بواجهة سهلة، مع سجل عمليات محلي وإمكانية استخدام الرصيد المحفوظ ونسخ الأرقام ولصقها.">
   <link rel="canonical" href="https://qintar.sbs/calculator.html">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -22,13 +22,16 @@
     .topbar-left-actions{display:flex;align-items:center;gap:8px;direction:ltr}
     .home-link{height:50px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid #383838;border-radius:12px;background:#171717;color:#f1f1f1;text-decoration:none;font-family:inherit;font-size:13px;font-weight:700;white-space:nowrap;touch-action:manipulation}
     .home-link:focus-visible{outline:2px solid #e8650a;outline-offset:3px}
-    .round-icon{width:50px;height:50px;border:1px solid #383838;border-radius:50%;background:#171717;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 5px #ffffff12;touch-action:manipulation}
-    .round-icon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+    .round-icon{width:50px;height:50px;border:1px solid #383838;border-radius:50%;background:linear-gradient(145deg,#202020,#111);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:inset 0 1px 1px #ffffff12,0 3px 10px #0008;touch-action:manipulation;transition:border-color .15s,background .15s,transform .15s}
+    .round-icon:hover,.round-icon:focus-visible{border-color:#e8650a;outline:2px solid #e8650a;outline-offset:2px}
+    .round-icon:active{transform:scale(.95)}
+    .round-icon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
     .top-center{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
     .brand{font-size:.78rem;font-weight:800;color:#aaa;text-decoration:none;white-space:nowrap}
     .lang-btn{border:1px solid #333;border-radius:999px;background:#171717;color:#eee;padding:6px 10px;font-size:.72rem;font-weight:700;cursor:pointer}
     .display{flex:1;min-height:215px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px 6px 14px;overflow:hidden}
-    #result{width:100%;min-height:1.12em;font-size:clamp(68px,20vw,102px);line-height:1.05;font-weight:300;text-align:right;direction:ltr;overflow-wrap:anywhere;letter-spacing:-.035em}
+    #result{width:100%;min-height:1.12em;padding-inline:5px;font-size:clamp(68px,20vw,102px);line-height:1.05;font-weight:300;text-align:right;direction:ltr;white-space:nowrap;overflow-x:auto;overflow-y:hidden;overflow-wrap:normal;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;letter-spacing:-.035em}
+    #result::-webkit-scrollbar{display:none}
     .clipboard-actions{display:flex;gap:8px;margin-top:12px}
     .clipboard-actions button{flex:1;min-height:40px;border:1px solid #333;border-radius:12px;background:#171717;color:#ddd;font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;touch-action:manipulation}
     .clipboard-actions button:active{background:#292929}
@@ -46,15 +49,8 @@
     .key.backspace svg{width:43%;height:43%;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
     .error{min-height:21px;margin:5px 2px 0;color:#ff6961;font-size:.82rem;text-align:center}
     .error.success{color:#62d68b}
-    .science-panel{margin:8px 0 12px;padding:12px;border:1px solid #292929;border-radius:20px;background:#111}
-    .science-toolbar{display:flex;gap:8px;margin-bottom:9px}
-    .science-toolbar button,.science-key{min-height:42px;border:1px solid #333;border-radius:13px;background:#242424;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;touch-action:manipulation}
-    .science-toolbar button{flex:1}
-    .science-toolbar button.active{border-color:var(--orange);color:var(--orange)}
-    .science-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
-    .science-key{font-size:.88rem;padding:5px;color:#ffbf70}
     .history-overlay{position:fixed;inset:0;z-index:10;background:#0009;display:flex;justify-content:flex-end;align-items:flex-start;padding:12px}
-    .history-overlay[hidden],.science-panel[hidden]{display:none}
+    .history-overlay[hidden]{display:none}
     .history-panel{width:min(100%,380px);max-height:min(78svh,720px);overflow:auto;background:var(--sheet);border:1px solid #333;border-radius:22px;padding:18px;box-shadow:0 12px 48px #000b}
     .history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
     .history-head h2{margin:0;font-size:1.12rem}
@@ -82,13 +78,10 @@
     <header class="topbar">
       <div class="topbar-left-actions">
       <a class="home-link" href="/" aria-label="العودة إلى الصفحة الرئيسية">الرئيسية</a>
-      <button class="round-icon" id="scienceToggle" type="button" aria-label="إظهار الأدوات العلمية" aria-expanded="false" title="الأدوات العلمية">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"></rect><path d="M8 6h8M8 10h2m4 0h2m-8 3h2m4 0h2m-8 3h2m4 0h2m-8 3h2m4 0h2"></path></svg>
-      </button>
       </div>
       <div class="top-center" aria-hidden="true"></div>
       <button class="round-icon" id="historyToggle" type="button" aria-label="السجل" title="السجل">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2M4.4 7.5 2.8 6M3 10H1"></path></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 12a8.8 8.8 0 1 0 2.6-6.2L3 8.4"></path><path d="M3 3.5v4.9h4.8"></path><path d="M12 7v5l3.2 1.9"></path></svg>
       </button>
     </header>
 
@@ -99,15 +92,6 @@
       <div class="wallet-row">
         <div class="wallet-copy"><span id="walletLabel">رصيد قِنطار المحفوظ</span><strong id="walletAmount" class="wallet-amount">0.00 ⃁</strong></div>
         <button id="useWalletButton" class="use-wallet" type="button">استخدم الرصيد</button>
-      </div>
-    </section>
-
-    <section id="sciencePanel" class="science-panel" hidden aria-label="الأدوات العلمية">
-      <div class="science-toolbar"><button id="angleBtn" type="button" class="active">درجات (DEG)</button><button id="ansBtn" type="button">الإجابة السابقة</button></div>
-      <div class="science-keys">
-        <button class="science-key" data-value="sin(" data-ar="جا" data-en="sin" type="button">جا</button><button class="science-key" data-value="cos(" data-ar="جتا" data-en="cos" type="button">جتا</button><button class="science-key" data-value="tan(" data-ar="ظا" data-en="tan" type="button">ظا</button><button class="science-key" data-value="sqrt(" type="button">√</button><button class="science-key" data-value="abs(" type="button">|x|</button>
-        <button class="science-key" data-value="log(" type="button">log</button><button class="science-key" data-value="ln(" type="button">ln</button><button class="science-key" data-value="(" type="button">(</button><button class="science-key" data-value=")" type="button">)</button><button class="science-key" data-value="^" data-ar="سʸ" data-en="xʸ" type="button">سʸ</button>
-        <button class="science-key" data-value="π" type="button">π</button><button class="science-key" data-value="e" type="button">e</button>
       </div>
     </section>
 
@@ -126,9 +110,9 @@
     <p class="note" id="privacyNote">يُقرأ الرصيد من بيانات قِنطار المحفوظة على هذا الجهاز فقط. لا تُرسل الحاسبة تعبيرك أو رصيدك إلى خادم.</p>
 
     <section class="guide">
-      <h1 id="guideTitle">الحاسبة السريعة والعلمية</h1>
-      <p id="guideText">استخدم الأزرار لإجراء العمليات اليومية، واضغط رمز الحاسبة أعلى الشاشة لإظهار الأدوات العلمية مثل الجذور والدوال المثلثية واللوغاريتمات. يفتح رمز الساعة سجل العمليات المحفوظ على جهازك.</p>
-      <ul id="guideList"><li>اضغط «استخدم الرصيد» لإدخال رصيد قِنطار في العملية الحسابية.</li><li>مثال: (12 + 8) × 3 يعطي 60، و √(81) يعطي 9.</li><li>السجل محلي على جهازك ويمكن مسحه من نافذته في أي وقت.</li></ul>
+      <h1 id="guideTitle">الحاسبة اليومية من قِنطار</h1>
+      <p id="guideText">استخدم الأزرار لإجراء العمليات الحسابية اليومية. يفتح رمز الساعة سجل العمليات المحفوظ على جهازك، ويمكنك نسخ الناتج أو لصق رقم مباشرة في الحاسبة.</p>
+      <ul id="guideList"><li>اضغط «استخدم الرصيد» لإدخال رصيد قِنطار في العملية الحسابية.</li><li>مثال: (12 + 8) × 3 يعطي 60، و 250 × 50% يعطي 125.</li><li>السجل محلي على جهازك ويمكن مسحه من نافذته في أي وقت.</li></ul>
       <p id="guideLimit">النتائج لأغراض الحساب العام والتعليم، وليست نصيحة مالية أو ضريبية. تحقّق من النتيجة قبل الاعتماد عليها في قرار مهم.</p>
     </section>
     <footer class="footer"><a id="homeLink" href="/">العودة إلى قِنطار</a> · <a id="privacyLink" href="/privacy.html">الخصوصية</a> · <button class="lang-btn" id="langBtn" type="button" aria-label="تغيير اللغة">EN</button></footer>
@@ -152,24 +136,21 @@
   let angleMode = 'DEG';
   let lang = 'ar';
   const copy = {
-    ar:{title:'الحاسبة | قِنطار',clear:'AC',sci:'إظهار الأدوات العلمية',closeSci:'إخفاء الأدوات العلمية',history:'السجل',historyTitle:'سجل العمليات',clearHistory:'مسح السجل',emptyHistory:'لا توجد عمليات محفوظة بعد.',walletLabel:'رصيد قِنطار المحفوظ',useWallet:'استخدم الرصيد',copyNumber:'نسخ الرقم',pasteNumber:'لصق رقم',copied:'تم نسخ الرقم',pasted:'تم لصق الرقم',copyNoNumber:'احسب قيمة رقمية أولاً قبل نسخها.',clipboardError:'تعذر الوصول إلى الحافظة. تحقق من إذن المتصفح.',clipboardEmpty:'الحافظة لا تحتوي على رقم.',clipboardInvalid:'الحافظة لا تحتوي على رقم صالح.',privacyNote:'يُقرأ الرصيد من بيانات قِنطار المحفوظة على هذا الجهاز فقط. لا تُرسل الحاسبة تعبيرك أو رصيدك إلى خادم.',guideTitle:'الحاسبة السريعة والعلمية',guideText:'استخدم الأزرار لإجراء العمليات اليومية، واضغط رمز الحاسبة أعلى الشاشة لإظهار الأدوات العلمية مثل الجذور والدوال المثلثية واللوغاريتمات. يفتح رمز الساعة سجل العمليات المحفوظ على جهازك.',guideList:['اضغط «استخدم الرصيد» لإدخال رصيد قِنطار في العملية الحسابية.','مثال: (12 + 8) × 3 يعطي 60، و √(81) يعطي 9.','السجل محلي على جهازك ويمكن مسحه من نافذته في أي وقت.'],guideLimit:'النتائج لأغراض الحساب العام والتعليم، وليست نصيحة مالية أو ضريبية. تحقّق من النتيجة قبل الاعتماد عليها في قرار مهم.',home:'العودة إلى قِنطار',privacy:'الخصوصية',deg:'درجات (DEG)',rad:'راديان (RAD)',ans:'الإجابة السابقة',invalid:'تحقق من التعبير الحسابي.',divzero:'لا يمكن القسمة على صفر.',domain:'القيمة خارج نطاق الدالة.'},
-    en:{title:'Calculator | Qintar',clear:'AC',sci:'Show scientific tools',closeSci:'Hide scientific tools',history:'History',historyTitle:'Calculation history',clearHistory:'Clear history',emptyHistory:'No calculations saved yet.',walletLabel:'Saved Qintar balance',useWallet:'Use balance',copyNumber:'Copy number',pasteNumber:'Paste number',copied:'Number copied',pasted:'Number pasted',copyNoNumber:'Calculate a numeric result before copying.',clipboardError:'Could not access the clipboard. Check your browser permission.',clipboardEmpty:'The clipboard does not contain a number.',clipboardInvalid:'The clipboard does not contain a valid number.',privacyNote:'Your balance is read only from Qintar data saved on this device. Your expression and balance are not sent to a server.',guideTitle:'Everyday and scientific calculator',guideText:'Use the keypad for everyday calculations. Tap the calculator icon to show scientific tools such as roots, trigonometric functions, and logarithms. The clock icon opens the calculation history saved on your device.',guideList:['Tap “Use balance” to insert your Qintar balance into a calculation.','Example: (12 + 8) × 3 gives 60, and √(81) gives 9.','History stays on your device and can be cleared at any time.'],guideLimit:'Results are for general calculation and education, not financial or tax advice. Verify results before relying on them for important decisions.',home:'Back to Qintar',privacy:'Privacy',deg:'Degrees (DEG)',rad:'Radians (RAD)',ans:'Previous answer',invalid:'Check the expression.',divzero:'Division by zero is not allowed.',domain:'Value is outside the function domain.'}
+    ar:{title:'الحاسبة | قِنطار',clear:'AC',history:'السجل',historyTitle:'سجل العمليات',clearHistory:'مسح السجل',emptyHistory:'لا توجد عمليات محفوظة بعد.',walletLabel:'رصيد قِنطار المحفوظ',useWallet:'استخدم الرصيد',copyNumber:'نسخ الرقم',pasteNumber:'لصق رقم',copied:'تم نسخ الرقم',pasted:'تم لصق الرقم',copyNoNumber:'احسب قيمة رقمية أولاً قبل نسخها.',clipboardError:'تعذر الوصول إلى الحافظة. تحقق من إذن المتصفح.',clipboardEmpty:'الحافظة لا تحتوي على رقم.',clipboardInvalid:'الحافظة لا تحتوي على رقم صالح.',privacyNote:'يُقرأ الرصيد من بيانات قِنطار المحفوظة على هذا الجهاز فقط. لا تُرسل الحاسبة تعبيرك أو رصيدك إلى خادم.',guideTitle:'الحاسبة اليومية من قِنطار',guideText:'استخدم الأزرار لإجراء العمليات الحسابية اليومية. يفتح رمز الساعة سجل العمليات المحفوظ على جهازك، ويمكنك نسخ الناتج أو لصق رقم مباشرة في الحاسبة.',guideList:['اضغط «استخدم الرصيد» لإدخال رصيد قِنطار في العملية الحسابية.','مثال: (12 + 8) × 3 يعطي 60، و 250 × 50% يعطي 125.','السجل محلي على جهازك ويمكن مسحه من نافذته في أي وقت.'],guideLimit:'النتائج لأغراض الحساب العام والتعليم، وليست نصيحة مالية أو ضريبية. تحقّق من النتيجة قبل الاعتماد عليها في قرار مهم.',home:'العودة إلى قِنطار',privacy:'الخصوصية',invalid:'تحقق من التعبير الحسابي.',divzero:'لا يمكن القسمة على صفر.',domain:'القيمة خارج نطاق الدالة.'},
+    en:{title:'Calculator | Qintar',clear:'AC',history:'History',historyTitle:'Calculation history',clearHistory:'Clear history',emptyHistory:'No calculations saved yet.',walletLabel:'Saved Qintar balance',useWallet:'Use balance',copyNumber:'Copy number',pasteNumber:'Paste number',copied:'Number copied',pasted:'Number pasted',copyNoNumber:'Calculate a numeric result before copying.',clipboardError:'Could not access the clipboard. Check your browser permission.',clipboardEmpty:'The clipboard does not contain a number.',clipboardInvalid:'The clipboard does not contain a valid number.',privacyNote:'Your balance is read only from Qintar data saved on this device. Your expression and balance are not sent to a server.',guideTitle:'Qintar everyday calculator',guideText:'Use the keypad for everyday calculations. The history icon opens calculations saved on your device, and you can copy the result or paste a number into the calculator.',guideList:['Tap “Use balance” to insert your Qintar balance into a calculation.','Example: (12 + 8) × 3 gives 60, and 250 × 50% gives 125.','History stays on your device and can be cleared at any time.'],guideLimit:'Results are for general calculation and education, not financial or tax advice. Verify results before relying on them for important decisions.',home:'Back to Qintar',privacy:'Privacy',invalid:'Check the expression.',divzero:'Division by zero is not allowed.',domain:'Value is outside the function domain.'}
   };
 
   function updateLang(){
     const t=copy[lang];
     document.documentElement.lang=lang; document.documentElement.dir=lang==='ar'?'rtl':'ltr'; document.title=t.title;
     $('langBtn').textContent=lang==='ar'?'EN':'ع'; $('langBtn').setAttribute('aria-label',lang==='ar'?'Change language':'تغيير اللغة');
-    $('scienceToggle').setAttribute('aria-label', $('sciencePanel').hidden?t.sci:t.closeSci); $('scienceToggle').title=$('sciencePanel').hidden?t.sci:t.closeSci;
     $('historyToggle').setAttribute('aria-label',t.history); $('historyToggle').title=t.history;
     $('walletLabel').textContent=t.walletLabel; $('useWalletButton').textContent=t.useWallet; $('privacyNote').textContent=t.privacyNote;
     $('copyNumber').textContent=t.copyNumber; $('copyNumber').setAttribute('aria-label',t.copyNumber);
     $('pasteNumber').textContent=t.pasteNumber; $('pasteNumber').setAttribute('aria-label',t.pasteNumber);
     $('guideTitle').textContent=t.guideTitle; $('guideText').textContent=t.guideText; $('guideList').innerHTML=t.guideList.map(x=>`<li>${x}</li>`).join(''); $('guideLimit').textContent=t.guideLimit;
     $('homeLink').textContent=t.home; $('privacyLink').textContent=t.privacy; $('clearHistory').textContent=t.clearHistory; $('historyTitle').textContent=t.historyTitle;
-    $('angleBtn').textContent=angleMode==='DEG'?t.deg:t.rad; $('ansBtn').textContent=t.ans;
     document.querySelector('[data-action="clear"]').textContent=t.clear;
-    document.querySelectorAll('.science-key[data-ar][data-en]').forEach(el=>{el.textContent=el.getAttribute('data-'+lang)});
     renderWallet(); renderHistory();
   }
   let calculatorTouchStart=null,lastHandledTouch=null;
@@ -194,7 +175,8 @@
     if(event.detail===0||!lastHandledTouch||Date.now()-lastHandledTouch.at>900)return;
     if(event.target.closest('button')===lastHandledTouch.button){event.preventDefault();event.stopImmediatePropagation();lastHandledTouch=null;}
   },true);
-  function renderInput(){result.textContent=expression.value||'0';error.classList.remove('success');}
+  function scrollResultToEnd(){result.scrollLeft=result.scrollWidth;}
+  function renderInput(){result.textContent=expression.value||'0';scrollResultToEnd();error.classList.remove('success');}
   function clipboardNumber(value){
       const normalized=String(value||'').trim()
         .replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
@@ -225,10 +207,6 @@
     renderInput();
     error.textContent='';
   });
-  $('ansBtn').addEventListener('click',()=>insert('ans'));
-  $('angleBtn').addEventListener('click',()=>{angleMode=angleMode==='DEG'?'RAD':'DEG';$('angleBtn').textContent=angleMode==='DEG'?copy[lang].deg:copy[lang].rad;$('angleBtn').classList.toggle('active',angleMode==='DEG')});
-  $('scienceToggle').addEventListener('click',()=>{const panel=$('sciencePanel');panel.hidden=!panel.hidden;$('scienceToggle').setAttribute('aria-expanded',String(!panel.hidden));updateLang()});
-
   function tokenize(source){
     const normalized=source.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/٫|،/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/π/g,'pi').replace(/\s+/g,'').toLowerCase();
     const regex=/\d+(?:\.\d*)?|\.\d+|sin|cos|tan|sqrt|abs|log|ln|ans|pi|e|[()+\-*/^%]/gy;
@@ -250,16 +228,16 @@
   function readHistory(){try{const items=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(items)?items.filter(x=>x&&typeof x.expression==='string'&&Number.isFinite(Number(x.value))).slice(0,50):[];}catch(_){return[];}}
   function saveHistory(items){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,50)));}catch(_) {}}
   function renderHistory(){const list=$('historyList');if(!list)return;const items=readHistory();list.replaceChildren();if(!items.length){const empty=document.createElement('li');empty.className='history-empty';empty.textContent=copy[lang].emptyHistory;list.appendChild(empty);return;}
-    items.forEach(item=>{const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.className='history-item';const exp=document.createElement('span');exp.className='history-expression';exp.textContent=item.expression;const val=document.createElement('span');val.className='history-result';val.textContent=format(Number(item.value));const time=document.createElement('span');time.className='history-time';const date=new Date(item.timestamp||Date.now());time.textContent=new Intl.DateTimeFormat(lang==='ar'?'ar-SA-u-nu-latn':'en-US',{dateStyle:'short',timeStyle:'short'}).format(date);button.append(exp,val,time);button.addEventListener('click',()=>{expression.value=item.expression;lastAnswer=Number(item.value);result.textContent=format(lastAnswer);$('historyModal').hidden=true;});li.appendChild(button);list.appendChild(li);});
+    items.forEach(item=>{const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.className='history-item';const exp=document.createElement('span');exp.className='history-expression';exp.textContent=item.expression;const val=document.createElement('span');val.className='history-result';val.textContent=format(Number(item.value));const time=document.createElement('span');time.className='history-time';const date=new Date(item.timestamp||Date.now());time.textContent=new Intl.DateTimeFormat(lang==='ar'?'ar-SA-u-nu-latn':'en-US',{dateStyle:'short',timeStyle:'short'}).format(date);button.append(exp,val,time);button.addEventListener('click',()=>{expression.value=item.expression;lastAnswer=Number(item.value);result.textContent=format(lastAnswer);scrollResultToEnd();$('historyModal').hidden=true;});li.appendChild(button);list.appendChild(li);});
   }
-  function calculate(){error.classList.remove('success');try{const source=expression.value.trim();const value=evaluate(source);lastAnswer=value;result.textContent=format(value);error.textContent='';const items=readHistory();items.unshift({expression:source,value,timestamp:Date.now()});saveHistory(items);renderHistory();}catch(e){error.textContent=copy[lang][e.message]||copy[lang].invalid;}}
+  function calculate(){error.classList.remove('success');try{const source=expression.value.trim();const value=evaluate(source);lastAnswer=value;result.textContent=format(value);scrollResultToEnd();error.textContent='';const items=readHistory();items.unshift({expression:source,value,timestamp:Date.now()});saveHistory(items);renderHistory();}catch(e){error.textContent=copy[lang][e.message]||copy[lang].invalid;}}
   document.querySelector('[data-action="equals"]').addEventListener('click',calculate);
   $('historyToggle').addEventListener('click',()=>{$('historyModal').hidden=false;renderHistory()});
   $('closeHistory').addEventListener('click',()=>$('historyModal').hidden=true);
   $('historyModal').addEventListener('click',event=>{if(event.target===$('historyModal'))$('historyModal').hidden=true;});
   $('clearHistory').addEventListener('click',()=>{saveHistory([]);renderHistory()});
   function renderWallet(){if(!window.QintarWallet)return;const wallet=window.QintarWallet.read();$('walletAmount').textContent=window.QintarWallet.format(wallet.balance,lang)+' '+wallet.currency;}
-  $('useWalletButton').addEventListener('click',()=>{const wallet=window.QintarWallet?window.QintarWallet.read():{balance:0};expression.value=String(wallet.balance);lastAnswer=wallet.balance;result.textContent=format(wallet.balance);error.textContent='';error.classList.remove('success');});
+  $('useWalletButton').addEventListener('click',()=>{const wallet=window.QintarWallet?window.QintarWallet.read():{balance:0};expression.value=String(wallet.balance);lastAnswer=wallet.balance;result.textContent=format(wallet.balance);scrollResultToEnd();error.textContent='';error.classList.remove('success');});
   $('copyNumber').addEventListener('click',async()=>{
       const value=clipboardNumber(result.textContent);
       if(value===null){clipboardStatus(copy[lang].copyNoNumber);return;}
