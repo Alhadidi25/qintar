@@ -1,7 +1,7 @@
 /* Qintar offline support: public site shell only; no user transaction data is read or cached. */
 'use strict';
 
-const SHELL_CACHE = 'qintar-shell-v22';
+const SHELL_CACHE = 'qintar-shell-v23';
 const RATE_CACHE = 'qintar-rates-v1';
 const MAX_RATE_AGE_MS = 72 * 60 * 60 * 1000;
 
@@ -26,11 +26,10 @@ const PRECACHE_URLS = [
   '/family-budget.html',
   '/features-guide.html',
   '/investing-basics.html',
+  '/installment-guide.html',
   '/personal-loans-guide.html',
   '/privacy.html',
   '/reduce-expenses.html',
-  '/rent-or-buy.html',
-  '/rent-vs-buy.html',
   '/zakat-guide.html',
   '/retirement-planning.html',
   '/salary-negotiation.html',
