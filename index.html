@@ -2385,8 +2385,8 @@ function updatePinSettingsUI() {
     ? pinText('مفعل', 'On')
     : (pinAction === 'enable' ? pinText('قيد الإعداد', 'Setting up') : pinText('غير مفعل', 'Off'));
   document.getElementById('pinLockDescription').textContent = pinText(
-    'قفل محلي اختياري لواجهة التطبيق. لا يشفر سجلاتك ولا يحميها من فحص تخزين المتصفح. لا توجد استعادة للرمز؛ قد يتطلب نسيانه حذف بيانات الموقع المحلية.',
-    'Optional local interface lock. It does not encrypt records or prevent inspection of browser storage. There is no passcode recovery; forgetting it may require deleting the site data stored in this browser.'
+    'قفل محلي اختياري لواجهة التطبيق. لا يشفر سجلاتك ولا يحميها من فحص تخزين المتصفح. لا توجد استعادة للرمز؛ قد يتطلب نسيانه حذف بيانات الموقع، وهذا قد يمسح سجلاتك المحلية.',
+    'Optional local interface lock. It does not encrypt records or prevent inspection of browser storage. There is no passcode recovery; forgetting it may require clearing this site’s data, which can delete your locally stored records.'
   );
   form.hidden = !pinAction;
   newFields.hidden = pinAction !== 'enable';
@@ -2414,8 +2414,8 @@ function updatePinGateLanguage() {
   document.getElementById('pinGateLabel').textContent = pinText('الرمز السري', 'Passcode');
   document.getElementById('pinGateSubmit').textContent = pinText('فتح قِنطار', 'Unlock Qintar');
   document.getElementById('pinGateSecurityNote').textContent = pinText(
-    'هذا قفل واجهة محلي فقط؛ لا يشفر البيانات ولا يمنع فحص تخزين المتصفح. لا توجد استعادة للرمز.',
-    'This is a local interface lock only. It does not encrypt data or prevent browser-storage inspection. There is no passcode recovery.'
+    'هذا قفل واجهة محلي فقط؛ لا يشفر البيانات ولا يمنع فحص تخزين المتصفح. لا توجد استعادة للرمز؛ وقد يؤدي حذف بيانات الموقع لاستعادة الوصول إلى مسح سجلاتك المحلية.',
+    'This is a local interface lock only. It does not encrypt data or prevent browser-storage inspection. There is no passcode recovery; clearing site data to regain access may erase your locally stored records.'
   );
   document.getElementById('pinGateInput').setAttribute('aria-label', pinText('الرمز السري المكون من أربعة أرقام', 'Four-digit passcode'));
 }
