@@ -79,10 +79,46 @@ gtag('config', 'G-VJGN3NQ8WZ');</script>
 
 <script src="/offline-status.js" defer></script>
 <link rel="stylesheet" href="/mobile-input-fix.css">
+<style id="qintarPinLockStyles">
+.pin-gate{display:none;position:fixed;inset:0;z-index:100000;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.pin-gate.show{display:flex}
+html.pin-lock-pending body> :not(#pinGate),html.pin-locked body> :not(#pinGate){visibility:hidden!important}
+html.pin-lock-pending,html.pin-lock-pending body,html.pin-locked,html.pin-locked body{overflow:hidden!important}
+html.pin-lock-pending #pinGate{display:flex!important;visibility:visible!important}
+#pinGate{visibility:visible}
+.pin-gate-card{width:min(100%,420px);padding:26px 22px;border:1px solid var(--border);border-radius:20px;background:var(--card);box-shadow:var(--shadow2);text-align:center;color:var(--text)}
+.pin-gate-mark{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 12px;border-radius:17px;background:var(--orange-bg);color:var(--orange);font-size:1.45rem}
+.pin-gate-card h2{margin:0 0 7px;color:var(--white);font-size:1.25rem}
+.pin-gate-card p{margin:0 0 16px;color:var(--muted);font-size:.82rem;line-height:1.8}
+.pin-gate-card label,.pin-fields label{display:block;margin:12px 0 6px;color:var(--muted);font-size:.75rem;font-weight:800;text-align:start}
+.pin-gate-card input,.pin-fields input{display:block;width:100%;padding:13px 14px;border:1.5px solid var(--border);border-radius:11px;background:var(--card2);color:var(--text);font:800 1.1rem 'Tajawal',sans-serif;letter-spacing:.42em;text-align:center;direction:ltr;outline:none}
+.pin-gate-card input:focus,.pin-fields input:focus{border-color:var(--orange)}
+.pin-gate-card .btn,.pin-fields .btn{margin-top:12px}
+.pin-gate-error,.pin-settings-message{min-height:1.45em;margin:7px 0 0!important;color:var(--red)!important;font-size:.76rem!important}
+.pin-security-note{margin:14px 0 0!important;padding-top:12px;border-top:1px solid var(--border);font-size:.7rem!important}
+.pin-lock-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.pin-lock-description{margin:8px 0 0;color:var(--muted);font-size:.74rem;line-height:1.8}
+.pin-lock-switch{display:inline-flex;align-items:center;gap:9px;flex:none;color:var(--text);font-size:.78rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.pin-lock-switch input{width:21px;height:21px;margin:0;accent-color:var(--orange);cursor:pointer}
+.pin-config-form{margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--card2)}
+.pin-config-form[hidden],.pin-fields[hidden]{display:none!important}
+.pin-fields input{font-size:1rem;padding:11px}
+.pin-settings-actions{display:flex;gap:8px;margin-top:10px}
+.pin-settings-actions .btn{flex:1;margin:0;padding:11px 8px;font-size:.78rem}
+@media(max-width:480px){.pin-gate-card{padding:22px 17px}.pin-lock-row{align-items:flex-start}.pin-lock-switch{padding-top:2px}}
+</style>
+<script>
+try {
+  const storedPinLock = JSON.parse(localStorage.getItem('qintar_pin_lock_v1') || 'null');
+  if (storedPinLock && storedPinLock.enabled === true && typeof storedPinLock.salt === 'string' && typeof storedPinLock.hash === 'string') {
+    document.documentElement.classList.add('pin-lock-pending');
+  }
+} catch (_) {}
+</script>
 </head>
-<body><div class="header"><div class="header-logo-group"><div class="header-logo">قِن<span>طار</span></div><div class="day-badge" id="dayBadge" title="أيام الاستخدام المتتالية"><svg class="day-badge-flame" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2c.3 3.2-1.1 5-2.7 6.8C7.9 10.6 7 12.1 7 14a5 5 0 0 0 10 0c0-1.6-.6-2.7-1.4-3.7-.2 1.4-1 2.2-1.8 2.5.9-2.7.3-7-1.8-10.8Z" fill="currentColor"/><path d="M10.3 14.2c0 1.5.9 2.6 2.2 2.6.6 0 1.1-.2 1.5-.5-1.2.1-2.2-.7-2.2-2 0-.8.4-1.4.8-1.9-1.4.4-2.3 1-2.3 1.8Z" fill="var(--card)"/></svg><span class="day-num" id="dayNum">0</span></div></div><div class="header-date" id="hDate"></div><div class="header-actions"><button class="lang-btn" id="langBtn" onclick="toggleLang()" title="Language / اللغة" aria-label="Switch language">EN</button><button class="menu-btn" id="menuBtn" onclick="openInfoMenu()" aria-label="القائمة">☰</button></div></div><div class="balance-card"><button class="privacy-toggle" id="privacyToggle" type="button" onclick="togglePrivacyMode()" aria-label="إخفاء المبالغ" title="إخفاء المبالغ" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg><svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A11.4 11.4 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.7M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3.4-.6"></path></svg></button><div class="balance-label">الرصيد المتاح</div><div class="balance-amount" data-sensitive><span id="balVal">0.00</span><span class="balance-currency" id="currSym1">⃁</span></div><div class="mini-chart"><svg viewBox="0 0 300 50" preserveAspectRatio="none" fill="none"><defs><linearGradient id="og" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-opacity="0.35"/><stop offset="100%" stop-opacity="0"/></linearGradient></defs><path d="M0,40 C40,38 60,15 90,20 C120,25 140,35 170,18 C200,2 230,30 260,22 C280,16 295,28 300,24 L300,50 L0,50 Z" fill="url(#og)"/><path class="mc-wave-line" d="M0,40 C40,38 60,15 90,20 C120,25 140,35 170,18 C200,2 230,30 260,22 C280,16 295,28 300,24" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><div class="balance-footer"><div><div class="bfi-label">المصروف</div><div class="bfi-val c-red" id="spentVal" data-sensitive>0.00 ⃁</div></div><div><div class="bfi-label">الكاش باك</div><div class="bfi-val c-green" id="cbVal" data-sensitive>0.00 ⃁</div></div><div class="trend-badge" id="txCount">0 معاملة</div></div></div><div class="stat-row"><div class="stat-card"><div class="sc-dot d-green"></div><div class="sc-label">إجمالي الدخل</div><div class="sc-val c-green" id="incomeVal" data-sensitive>0.00</div></div><div class="stat-card"><div class="sc-dot d-red"></div><div class="sc-label">إجمالي الصرف</div><div class="sc-val c-red" id="spentVal2" data-sensitive>0.00</div></div><div class="stat-card"><div class="sc-dot d-orange"></div><div class="sc-label">كاش باك</div><div class="sc-val c-orange" id="cbVal2" data-sensitive>0.00</div></div></div><div class="reminder-banner" id="reminderBanner"><span id="reminderText">ما سجلت أي معاملة من فترة، لا تنسى تحدّث بياناتك اليوم 👋</span><button onclick="dismissReminder()">✕</button></div><div class="tabs-wrap"><div class="tabs" id="tabsScroller" onscroll="updateTabsFade()"><button class="tab-btn active" onclick="switchTab('deposit',this)">إيداع</button><button class="tab-btn" onclick="switchTab('withdraw',this)">مصروف</button><button class="tab-btn" onclick="switchTab('history',this)">السجل</button><button class="tab-btn" onclick="switchTab('savings',this)">ادخار</button><button class="tab-btn" onclick="switchTab('budget',this)">الميزانية</button><button class="tab-btn" onclick="switchTab('analytics',this)">التحليلات</button><button class="tab-btn" onclick="switchTab('settings',this)">الإعدادات</button></div><div class="tabs-fade tabs-fade-left" id="tabsFadeLeft"><span class="tabs-fade-arrow">‹</span></div><div class="tabs-fade tabs-fade-right" id="tabsFadeRight"><span class="tabs-fade-arrow">›</span></div></div><div class="content"><div class="panel active" id="panel-deposit"><div class="form-card"><div class="sec-label">إيداع جديد</div><div class="field"><label>المبلغ</label><div class="input-wrap"><input type="number" id="depAmt" placeholder="0.00" min="0"><span class="input-unit" id="currSymDep">⃁</span></div></div><div class="field"><label>الوصف</label><input type="text" id="depDesc" placeholder="راتب، هدية، تحويل..." data-ph-ar="راتب، هدية، تحويل..." data-ph-en="Salary, gift, transfer..."></div><button class="btn btn-orange" onclick="addDeposit()">تأكيد الإيداع</button></div></div><div class="panel" id="panel-withdraw"><div class="form-card"><div class="sec-label">تسجيل مصروف</div><div class="row2"><div class="field"><label>المبلغ</label><div class="input-wrap"><input type="number" id="wdAmt" placeholder="0.00" min="0" oninput="updateCb()"><span class="input-unit" id="currSymWd">⃁</span></div></div><div class="field"><label>كاش باك %</label><div class="input-wrap"><input type="number" id="wdCbPct" placeholder="0" min="0" max="100" step="0.1" oninput="updateCb()"><span class="input-unit">%</span></div></div></div><div class="cb-preview" id="cbPreview" data-sensitive></div><div class="field"><label>الجهة</label><input type="text" id="wdDesc" placeholder="كارفور، أمازون، STC Pay..." data-ph-ar="كارفور، أمازون، STC Pay..." data-ph-en="Carrefour, Amazon, STC Pay..."></div><div class="field"><label>التصنيف</label><select id="wdCat" onchange="toggleCustomCategory()"><option value="تسوق">تسوق</option><option value="مطاعم">مطاعم</option><option value="وقود">وقود</option><option value="صحة">صحة</option><option value="اتصالات">اتصالات</option><option value="ترفيه">ترفيه</option><option value="سفر">سفر</option><option value="إيجار وفواتير">إيجار وفواتير</option><option value="أخرى">أخرى</option><option value="__qintar_custom_category__">+ مخصص</option></select></div><div class="field" id="wdCustomCatWrap" style="display:none"><label id="wdCustomCatLabel">اسم التصنيف</label><input type="text" id="wdCustomCat" maxlength="60" autocomplete="off" data-ph-ar="اكتب اسم التصنيف" data-ph-en="Enter a category name"><div id="wdCustomCategoryManager" class="custom-category-manager" style="display:none"><div id="wdCustomCategoryHeading" class="custom-category-heading">التصنيفات المخصصة المحفوظة</div><div id="wdCustomCategoriesList"></div></div></div><button class="btn btn-orange" onclick="addWithdraw()">تأكيد الصرف</button></div></div><div class="panel" id="panel-history"><div class="list-hd"><div class="sec-label" style="margin-bottom:0">كشف المعاملات</div><div class="list-hd-actions"><button class="export-btn" onclick="exportPDF()">PDF</button><button class="export-btn" onclick="exportExcel()">Excel</button><button class="clear-btn" onclick="clearAll()" id="clearAllBtn">مسح الكل</button></div></div><div class="filter-bar"><input type="text" id="fltSearch" placeholder="ابحث بالوصف أو الجهة..." oninput="renderHistory()"><select id="fltType" onchange="renderHistory()"><option value="">كل الأنواع</option><option value="deposit">إيداع فقط</option><option value="withdraw">مصروف فقط</option></select><select id="fltCat" onchange="renderHistory()"><option value="">كل التصنيفات</option><option value="تسوق">تسوق</option><option value="مطاعم">مطاعم</option><option value="وقود">وقود</option><option value="صحة">صحة</option><option value="اتصالات">اتصالات</option><option value="ترفيه">ترفيه</option><option value="سفر">سفر</option><option value="إيجار وفواتير">إيجار وفواتير</option><option value="أخرى">أخرى</option></select></div><div id="txList"></div></div><div class="panel" id="panel-savings"><div class="form-card"><div class="sec-label">تحديد هدف جديد</div><div class="field"><label>اسم الهدف</label><input type="text" id="goalNameInput" placeholder="سيارة، جوال، سفر..." data-ph-ar="سيارة، جوال، سفر..." data-ph-en="Car, phone, travel..."></div><div class="field"><label>المبلغ المطلوب</label><div class="input-wrap"><input type="number" id="goalAmtInput" placeholder="0.00" min="0"><span class="input-unit" id="currSymGoal">⃁</span></div></div><div class="field"><label>نسبة تحويل تلقائي من كل إيداع (اختياري)</label><div class="input-wrap"><input type="number" id="goalAllocInput" placeholder="0" min="0" max="100" step="1"><span class="input-unit">%</span></div></div><button class="btn btn-orange" onclick="addGoal()">حفظ الهدف</button><div class="hc-card" style="margin-top:12px"><a id="goalRuleTitle" href="/budget-50-30-20.html" style="color:#fff !important;text-decoration:none">حاسبة قاعدة 50/30/20</a><span id="goalRuleDesc">تقسم الدخل إلى 50% للاحتياجات، و30% للرغبات، و20% للادخار أو سداد الديون. النسب إرشادية.</span></div></div><div id="goalsList"></div></div><div class="panel" id="panel-budget"><div class="form-card"><div class="sec-label">تحديد سقف مصروف لتصنيف</div><div class="row2"><div class="field"><label>التصنيف</label><select id="budgetCat"><option value="تسوق">تسوق</option><option value="مطاعم">مطاعم</option><option value="وقود">وقود</option><option value="صحة">صحة</option><option value="اتصالات">اتصالات</option><option value="ترفيه">ترفيه</option><option value="سفر">سفر</option><option value="إيجار وفواتير">إيجار وفواتير</option><option value="أخرى">أخرى</option></select></div><div class="field"><label>السقف الشهري</label><div class="input-wrap"><input type="number" id="budgetAmt" placeholder="0.00" min="0"><span class="input-unit" id="currSymBudget">⃁</span></div></div></div><button class="btn btn-orange" onclick="setBudget()">حفظ السقف</button></div><div class="sec-label">ميزانية هذا الشهر</div><div id="budgetsList"></div><div class="form-card" style="margin-top:16px"><div class="sec-label">الفواتير والاشتراكات المتكررة</div><div class="row2"><div class="field" style="margin-bottom:8px"><input type="text" id="recName" placeholder="اسم الفاتورة" data-ph-ar="اسم الفاتورة" data-ph-en="Bill name"></div><div class="field" style="margin-bottom:8px"><input type="number" id="recAmt" placeholder="المبلغ" data-ph-ar="المبلغ" data-ph-en="Amount" min="0"></div></div><div class="row2"><div class="field" style="margin-bottom:8px"><select id="recCat"><option value="تسوق">تسوق</option><option value="مطاعم">مطاعم</option><option value="وقود">وقود</option><option value="صحة">صحة</option><option value="اتصالات">اتصالات</option><option value="ترفيه">ترفيه</option><option value="سفر">سفر</option><option value="إيجار وفواتير">إيجار وفواتير</option><option value="أخرى">أخرى</option></select></div><div class="field" style="margin-bottom:8px"><input type="number" id="recDay" placeholder="يوم الاستحقاق (1-31)" data-ph-ar="يوم الاستحقاق (1-31)" data-ph-en="Due day (1-31)" min="1" max="31"></div></div><button class="btn-outline" onclick="addRecurring()" id="btnAddRec">+ إضافة فاتورة متكررة</button><div id="recurringList" style="margin-top:12px"></div></div><div class="form-card" style="margin-top:16px"><div class="sec-label">الدخل المتكرر</div><div class="row2"><div class="field" style="margin-bottom:8px"><input type="text" id="recIncName" placeholder="اسم الدخل (راتب، مكافأة...)" data-ph-ar="اسم الدخل (راتب، مكافأة...)" data-ph-en="Income name (salary, bonus...)"></div><div class="field" style="margin-bottom:8px"><input type="number" id="recIncAmt" placeholder="المبلغ" data-ph-ar="المبلغ" data-ph-en="Amount" min="0"></div></div><div class="field" style="margin-bottom:8px"><input type="number" id="recIncDay" placeholder="يوم الاستحقاق (1-31)" data-ph-ar="يوم الاستحقاق (1-31)" data-ph-en="Due day (1-31)" min="1" max="31"></div><button class="btn-outline" onclick="addRecurringIncome()" id="btnAddRecInc">+ إضافة دخل متكرر</button><div id="recurringIncomeList" style="margin-top:12px"></div></div></div><div class="panel" id="panel-analytics"><div class="chart-card"><div class="chart-title">المصروفات حسب التصنيف (هذا الشهر)</div><div class="donut-wrap" id="donutWrap"></div></div><div class="chart-card"><div class="chart-title">الدخل مقابل المصروف (آخر 6 أشهر)</div><div class="bar-chart" id="barChart"></div><div class="chart-legend-row"><span class="li" id="legendIncome">الدخل</span><span class="le" id="legendExpense">المصروف</span></div></div><div class="chart-card"><div class="chart-title">مقارنة هذا الشهر بالشهر الماضي</div><div id="monthCompare"></div></div></div><div class="panel" id="panel-settings"><div class="settings-item"><div class="settings-item-title">المظهر</div><div class="settings-row"><span style="font-size:0.78rem; color:var(--muted)">فاتح / داكن</span><div class="theme-toggle"><button id="themeDarkBtn" onclick="setTheme('dark')">داكن</button><button id="themeLightBtn" onclick="setTheme('light')">فاتح</button><button id="themeBlueBtn" onclick="setTheme('blue')">أزرق</button><button id="themeGreenBtn" onclick="setTheme('green')">أخضر</button><button id="themePurpleBtn" onclick="setTheme('purple')">بنفسجي</button></div></div></div><div class="settings-item"><div class="settings-item-title">العملة</div><select id="currencySelect" onchange="setCurrency()" style="width:100%; background:var(--card2); border:1.5px solid var(--border); border-radius:10px; padding:12px; color:var(--text); font-family:'Tajawal',sans-serif; font-size:0.85rem;"><option value="⃁">ريال سعودي (⃁)</option><option value="$">دولار ($)</option><option value="€">يورو (€)</option><option value="د.إ">درهم إماراتي (د.إ)</option><option value="ج.م">جنيه مصري (ج.م)</option><option value="د.ك">دينار كويتي (د.ك)</option></select></div><div class="settings-item"><div class="settings-item-title">نسخ احتياطي واستعادة</div><p id="backupNote" style="font-size:0.72rem; color:var(--muted); margin-bottom:10px; line-height:1.7">
+<body><div class="header"><div class="header-logo-group"><div class="header-logo">قِن<span>طار</span></div><div class="day-badge" id="dayBadge" title="أيام الاستخدام المتتالية"><svg class="day-badge-flame" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2c.3 3.2-1.1 5-2.7 6.8C7.9 10.6 7 12.1 7 14a5 5 0 0 0 10 0c0-1.6-.6-2.7-1.4-3.7-.2 1.4-1 2.2-1.8 2.5.9-2.7.3-7-1.8-10.8Z" fill="currentColor"/><path d="M10.3 14.2c0 1.5.9 2.6 2.2 2.6.6 0 1.1-.2 1.5-.5-1.2.1-2.2-.7-2.2-2 0-.8.4-1.4.8-1.9-1.4.4-2.3 1-2.3 1.8Z" fill="var(--card)"/></svg><span class="day-num" id="dayNum">0</span></div></div><div class="header-date" id="hDate"></div><div class="header-actions"><button class="lang-btn" id="langBtn" onclick="toggleLang()" title="Language / اللغة" aria-label="Switch language">EN</button><button class="menu-btn" id="menuBtn" onclick="openInfoMenu()" aria-label="القائمة">☰</button></div></div><div class="balance-card"><button class="privacy-toggle" id="privacyToggle" type="button" onclick="togglePrivacyMode()" aria-label="إخفاء المبالغ" title="إخفاء المبالغ" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg><svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A11.4 11.4 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.7M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3.4-.6"></path></svg></button><div class="balance-label">الرصيد المتاح</div><div class="balance-amount" data-sensitive><span id="balVal">0.00</span><span class="balance-currency" id="currSym1">⃁</span></div><div class="mini-chart"><svg viewBox="0 0 300 50" preserveAspectRatio="none" fill="none"><defs><linearGradient id="og" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-opacity="0.35"/><stop offset="100%" stop-opacity="0"/></linearGradient></defs><path d="M0,40 C40,38 60,15 90,20 C120,25 140,35 170,18 C200,2 230,30 260,22 C280,16 295,28 300,24 L300,50 L0,50 Z" fill="url(#og)"/><path class="mc-wave-line" d="M0,40 C40,38 60,15 90,20 C120,25 140,35 170,18 C200,2 230,30 260,22 C280,16 295,28 300,24" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><div class="balance-footer"><div><div class="bfi-label">المصروف</div><div class="bfi-val c-red" id="spentVal" data-sensitive>0.00 ⃁</div></div><div><div class="bfi-label">الكاش باك</div><div class="bfi-val c-green" id="cbVal" data-sensitive>0.00 ⃁</div></div><div class="trend-badge" id="txCount">0 معاملة</div></div></div><div class="stat-row"><div class="stat-card"><div class="sc-dot d-green"></div><div class="sc-label">إجمالي الدخل</div><div class="sc-val c-green" id="incomeVal" data-sensitive>0.00</div></div><div class="stat-card"><div class="sc-dot d-red"></div><div class="sc-label">إجمالي الصرف</div><div class="sc-val c-red" id="spentVal2" data-sensitive>0.00</div></div><div class="stat-card"><div class="sc-dot d-orange"></div><div class="sc-label">كاش باك</div><div class="sc-val c-orange" id="cbVal2" data-sensitive>0.00</div></div></div><div class="reminder-banner" id="reminderBanner"><span id="reminderText">ما سجلت أي معاملة من فترة، لا تنسى تحدّث بياناتك اليوم 👋</span><button onclick="dismissReminder()">✕</button></div><div class="tabs-wrap"><div class="tabs" id="tabsScroller" onscroll="updateTabsFade()"><button class="tab-btn active" onclick="switchTab('deposit',this)">إيداع</button><button class="tab-btn" onclick="switchTab('withdraw',this)">مصروف</button><button class="tab-btn" onclick="switchTab('history',this)">السجل</button><button class="tab-btn" onclick="switchTab('savings',this)">ادخار</button><button class="tab-btn" onclick="switchTab('budget',this)">الميزانية</button><button class="tab-btn" onclick="switchTab('analytics',this)">التحليلات</button><button class="tab-btn" onclick="switchTab('settings',this)">الإعدادات</button></div><div class="tabs-fade tabs-fade-left" id="tabsFadeLeft"><span class="tabs-fade-arrow">‹</span></div><div class="tabs-fade tabs-fade-right" id="tabsFadeRight"><span class="tabs-fade-arrow">›</span></div></div><div class="content"><div class="panel active" id="panel-deposit"><div class="form-card"><div class="sec-label">إيداع جديد</div><div class="field"><label>المبلغ</label><div class="input-wrap"><input type="number" id="depAmt" placeholder="0.00" min="0"><span class="input-unit" id="currSymDep">⃁</span></div></div><div class="field"><label>الوصف</label><input type="text" id="depDesc" placeholder="راتب، هدية، تحويل..." data-ph-ar="راتب، هدية، تحويل..." data-ph-en="Salary, gift, transfer..."></div><button class="btn btn-orange" onclick="addDeposit()">تأكيد الإيداع</button></div></div><div class="panel" id="panel-withdraw"><div class="form-card"><div class="sec-label">تسجيل مصروف</div><div class="row2"><div class="field"><label>المبلغ</label><div class="input-wrap"><input type="number" id="wdAmt" placeholder="0.00" min="0" oninput="updateCb()"><span class="input-unit" id="currSymWd">⃁</span></div></div><div class="field"><label>كاش باك %</label><div class="input-wrap"><input type="number" id="wdCbPct" placeholder="0" min="0" max="100" step="0.1" oninput="updateCb()"><span class="input-unit">%</span></div></div></div><div class="cb-preview" id="cbPreview" data-sensitive></div><div class="field"><label>الجهة</label><input type="text" id="wdDesc" placeholder="كارفور، أمازون، STC Pay..." data-ph-ar="كارفور، أمازون، STC Pay..." data-ph-en="Carrefour, Amazon, STC Pay..."></div><div class="field"><label>التصنيف</label><select id="wdCat" onchange="toggleCustomCategory()"><option value="تسوق">تسوق</option><option value="مطاعم">مطاعم</option><option value="وقود">وقود</option><option value="صحة">صحة</option><option value="اتصالات">اتصالات</option><option value="ترفيه">ترفيه</option><option value="سفر">سفر</option><option value="إيجار وفواتير">إيجار وفواتير</option><option value="أخرى">أخرى</option><option value="__qintar_custom_category__">+ مخصص</option></select></div><div class="field" id="wdCustomCatWrap" style="display:none"><label id="wdCustomCatLabel">اسم التصنيف</label><input type="text" id="wdCustomCat" maxlength="60" autocomplete="off" data-ph-ar="اكتب اسم التصنيف" data-ph-en="Enter a category name"><div id="wdCustomCategoryManager" class="custom-category-manager" style="display:none"><div id="wdCustomCategoryHeading" class="custom-category-heading">التصنيفات المخصصة المحفوظة</div><div id="wdCustomCategoriesList"></div></div></div><button class="btn btn-orange" onclick="addWithdraw()">تأكيد الصرف</button></div></div><div class="panel" id="panel-history"><div class="list-hd"><div class="sec-label" style="margin-bottom:0">كشف المعاملات</div><div class="list-hd-actions"><button class="export-btn" onclick="exportPDF()">PDF</button><button class="export-btn" onclick="exportExcel()">Excel</button><button class="clear-btn" onclick="clearAll()" id="clearAllBtn">مسح الكل</button></div></div><div class="filter-bar"><input type="text" id="fltSearch" placeholder="ابحث بالوصف أو الجهة..." oninput="renderHistory()"><select id="fltType" onchange="renderHistory()"><option value="">كل الأنواع</option><option value="deposit">إيداع فقط</option><option value="withdraw">مصروف فقط</option></select><select id="fltCat" onchange="renderHistory()"><option value="">كل التصنيفات</option><option value="تسوق">تسوق</option><option value="مطاعم">مطاعم</option><option value="وقود">وقود</option><option value="صحة">صحة</option><option value="اتصالات">اتصالات</option><option value="ترفيه">ترفيه</option><option value="سفر">سفر</option><option value="إيجار وفواتير">إيجار وفواتير</option><option value="أخرى">أخرى</option></select></div><div id="txList"></div></div><div class="panel" id="panel-savings"><div class="form-card"><div class="sec-label">تحديد هدف جديد</div><div class="field"><label>اسم الهدف</label><input type="text" id="goalNameInput" placeholder="سيارة، جوال، سفر..." data-ph-ar="سيارة، جوال، سفر..." data-ph-en="Car, phone, travel..."></div><div class="field"><label>المبلغ المطلوب</label><div class="input-wrap"><input type="number" id="goalAmtInput" placeholder="0.00" min="0"><span class="input-unit" id="currSymGoal">⃁</span></div></div><div class="field"><label>نسبة تحويل تلقائي من كل إيداع (اختياري)</label><div class="input-wrap"><input type="number" id="goalAllocInput" placeholder="0" min="0" max="100" step="1"><span class="input-unit">%</span></div></div><button class="btn btn-orange" onclick="addGoal()">حفظ الهدف</button><div class="hc-card" style="margin-top:12px"><a id="goalRuleTitle" href="/budget-50-30-20.html" style="color:#fff !important;text-decoration:none">حاسبة قاعدة 50/30/20</a><span id="goalRuleDesc">تقسم الدخل إلى 50% للاحتياجات، و30% للرغبات، و20% للادخار أو سداد الديون. النسب إرشادية.</span></div></div><div id="goalsList"></div></div><div class="panel" id="panel-budget"><div class="form-card"><div class="sec-label">تحديد سقف مصروف لتصنيف</div><div class="row2"><div class="field"><label>التصنيف</label><select id="budgetCat"><option value="تسوق">تسوق</option><option value="مطاعم">مطاعم</option><option value="وقود">وقود</option><option value="صحة">صحة</option><option value="اتصالات">اتصالات</option><option value="ترفيه">ترفيه</option><option value="سفر">سفر</option><option value="إيجار وفواتير">إيجار وفواتير</option><option value="أخرى">أخرى</option></select></div><div class="field"><label>السقف الشهري</label><div class="input-wrap"><input type="number" id="budgetAmt" placeholder="0.00" min="0"><span class="input-unit" id="currSymBudget">⃁</span></div></div></div><button class="btn btn-orange" onclick="setBudget()">حفظ السقف</button></div><div class="sec-label">ميزانية هذا الشهر</div><div id="budgetsList"></div><div class="form-card" style="margin-top:16px"><div class="sec-label">الفواتير والاشتراكات المتكررة</div><div class="row2"><div class="field" style="margin-bottom:8px"><input type="text" id="recName" placeholder="اسم الفاتورة" data-ph-ar="اسم الفاتورة" data-ph-en="Bill name"></div><div class="field" style="margin-bottom:8px"><input type="number" id="recAmt" placeholder="المبلغ" data-ph-ar="المبلغ" data-ph-en="Amount" min="0"></div></div><div class="row2"><div class="field" style="margin-bottom:8px"><select id="recCat"><option value="تسوق">تسوق</option><option value="مطاعم">مطاعم</option><option value="وقود">وقود</option><option value="صحة">صحة</option><option value="اتصالات">اتصالات</option><option value="ترفيه">ترفيه</option><option value="سفر">سفر</option><option value="إيجار وفواتير">إيجار وفواتير</option><option value="أخرى">أخرى</option></select></div><div class="field" style="margin-bottom:8px"><input type="number" id="recDay" placeholder="يوم الاستحقاق (1-31)" data-ph-ar="يوم الاستحقاق (1-31)" data-ph-en="Due day (1-31)" min="1" max="31"></div></div><button class="btn-outline" onclick="addRecurring()" id="btnAddRec">+ إضافة فاتورة متكررة</button><div id="recurringList" style="margin-top:12px"></div></div><div class="form-card" style="margin-top:16px"><div class="sec-label">الدخل المتكرر</div><div class="row2"><div class="field" style="margin-bottom:8px"><input type="text" id="recIncName" placeholder="اسم الدخل (راتب، مكافأة...)" data-ph-ar="اسم الدخل (راتب، مكافأة...)" data-ph-en="Income name (salary, bonus...)"></div><div class="field" style="margin-bottom:8px"><input type="number" id="recIncAmt" placeholder="المبلغ" data-ph-ar="المبلغ" data-ph-en="Amount" min="0"></div></div><div class="field" style="margin-bottom:8px"><input type="number" id="recIncDay" placeholder="يوم الاستحقاق (1-31)" data-ph-ar="يوم الاستحقاق (1-31)" data-ph-en="Due day (1-31)" min="1" max="31"></div><button class="btn-outline" onclick="addRecurringIncome()" id="btnAddRecInc">+ إضافة دخل متكرر</button><div id="recurringIncomeList" style="margin-top:12px"></div></div></div><div class="panel" id="panel-analytics"><div class="chart-card"><div class="chart-title">المصروفات حسب التصنيف (هذا الشهر)</div><div class="donut-wrap" id="donutWrap"></div></div><div class="chart-card"><div class="chart-title">الدخل مقابل المصروف (آخر 6 أشهر)</div><div class="bar-chart" id="barChart"></div><div class="chart-legend-row"><span class="li" id="legendIncome">الدخل</span><span class="le" id="legendExpense">المصروف</span></div></div><div class="chart-card"><div class="chart-title">مقارنة هذا الشهر بالشهر الماضي</div><div id="monthCompare"></div></div></div><div class="panel" id="panel-settings"><div class="settings-item"><div class="settings-item-title">المظهر</div><div class="settings-row"><span style="font-size:0.78rem; color:var(--muted)">فاتح / داكن</span><div class="theme-toggle"><button id="themeDarkBtn" onclick="setTheme('dark')">داكن</button><button id="themeLightBtn" onclick="setTheme('light')">فاتح</button><button id="themeBlueBtn" onclick="setTheme('blue')">أزرق</button><button id="themeGreenBtn" onclick="setTheme('green')">أخضر</button><button id="themePurpleBtn" onclick="setTheme('purple')">بنفسجي</button></div></div></div><div class="settings-item"><div class="settings-item-title">العملة</div><select id="currencySelect" onchange="setCurrency()" style="width:100%; background:var(--card2); border:1.5px solid var(--border); border-radius:10px; padding:12px; color:var(--text); font-family:'Tajawal',sans-serif; font-size:0.85rem;"><option value="⃁">ريال سعودي (⃁)</option><option value="$">دولار ($)</option><option value="€">يورو (€)</option><option value="د.إ">درهم إماراتي (د.إ)</option><option value="ج.م">جنيه مصري (ج.م)</option><option value="د.ك">دينار كويتي (د.ك)</option></select></div><div class="settings-item" id="pinLockSetting"><div class="settings-item-title" id="pinLockTitle">الرمز السري</div><div class="pin-lock-row"><div><p class="pin-lock-description" id="pinLockDescription">قفل محلي اختياري لواجهة التطبيق. لا يشفر سجلاتك ولا يحميها من فحص تخزين المتصفح.</p></div><label class="pin-lock-switch"><input type="checkbox" id="pinLockToggle" onchange="handlePinToggle()"><span id="pinLockState">غير مفعل</span></label></div><div class="pin-config-form" id="pinConfigForm" hidden><div id="pinNewFields" class="pin-fields" hidden><label for="pinNewInput" id="pinNewLabel">أنشئ رمزاً من 4 أرقام</label><input id="pinNewInput" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" oninput="normalizePinInput(this)" aria-label="الرمز السري الجديد المكون من أربعة أرقام"><label for="pinConfirmInput" id="pinConfirmLabel">أعد إدخال الرمز</label><input id="pinConfirmInput" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" oninput="normalizePinInput(this)" aria-label="تأكيد الرمز السري"></div><div id="pinCurrentFields" class="pin-fields" hidden><label for="pinCurrentInput" id="pinCurrentLabel">أدخل الرمز الحالي لإيقافه</label><input id="pinCurrentInput" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" oninput="normalizePinInput(this)" aria-label="الرمز السري الحالي"></div><div class="pin-settings-actions"><button class="btn btn-orange" id="pinSaveButton" type="button" onclick="saveNewPin()">حفظ وتفعيل الرمز</button><button class="btn btn-orange" id="pinDisableButton" type="button" onclick="confirmDisablePin()" hidden>تأكيد إيقاف الرمز</button><button class="btn-sm" id="pinCancelButton" type="button" onclick="cancelPinChange()">إلغاء</button></div><p class="pin-settings-message" id="pinSettingsMessage" role="status" aria-live="polite"></p></div></div><div class="settings-item"><div class="settings-item-title">نسخ احتياطي واستعادة</div><p id="backupNote" style="font-size:0.72rem; color:var(--muted); margin-bottom:10px; line-height:1.7">
 بياناتك محفوظة في متصفحك فقط. يُنصح بتصدير نسخة احتياطية بشكل دوري حتى لا تفقدها عند مسح ذاكرة المتصفح أو تغيير الجهاز.
-</p><button class="btn-outline" onclick="exportBackup()" style="margin-bottom:8px">⬇ تصدير نسخة احتياطية (JSON)</button><label class="btn-outline file-label" for="importFile">⬆ استيراد نسخة احتياطية</label><input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)"></div></div></div><div class="toast" id="toast" role="status" aria-live="polite"></div><div id="pdfRenderArea" style="position:fixed; top:-10000px; left:-10000px; z-index:-1;"></div><div class="info-overlay" id="infoOverlay" onclick="if(event.target===this)closeInfoOverlay()"><div class="info-sheet"><div class="info-sheet-header"><div class="info-sheet-title" id="infoTitle">القائمة</div><button class="info-close-btn" onclick="closeInfoOverlay()">✕</button></div><div id="infoMenuView"><div class="info-menu-list"><button class="info-menu-item" onclick="openInstallInstructions()" data-i18n="menu_install">طريقة تثبيت الموقع على الشاشة الرئيسية <span class="arrow">›</span></button><a class="info-menu-item" href="/currency-converter.html" style="text-decoration:none" data-i18n="menu_currency">محول العملات <span class="arrow">›</span></a><a class="info-menu-item" href="/calculator.html" style="text-decoration:none" data-i18n="menu_calculator">حاسبة <span class="arrow">›</span></a><a class="info-menu-item" href="/about.html" style="text-decoration:none" data-i18n="menu_about">
+</p><button class="btn-outline" onclick="exportBackup()" style="margin-bottom:8px">⬇ تصدير نسخة احتياطية (JSON)</button><label class="btn-outline file-label" for="importFile">⬆ استيراد نسخة احتياطية</label><input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)"></div></div></div><div id="pinGate" class="pin-gate" role="dialog" aria-modal="true" aria-labelledby="pinGateTitle" aria-describedby="pinGateHelp"><form class="pin-gate-card" onsubmit="unlockWithPin(event)"><div class="pin-gate-mark" aria-hidden="true">⌑</div><h2 id="pinGateTitle">قِنطار محمي</h2><p id="pinGateHelp">أدخل الرمز السري المكوّن من 4 أرقام للمتابعة.</p><label for="pinGateInput" id="pinGateLabel">الرمز السري</label><input id="pinGateInput" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" oninput="normalizePinInput(this)" required aria-label="الرمز السري المكون من أربعة أرقام"><p class="pin-gate-error" id="pinGateError" role="status" aria-live="polite"></p><button class="btn btn-orange" id="pinGateSubmit" type="submit">فتح قِنطار</button><p class="pin-security-note" id="pinGateSecurityNote">هذا قفل واجهة محلي فقط؛ لا يشفر البيانات ولا يمنع فحص تخزين المتصفح.</p></form></div><div class="toast" id="toast" role="status" aria-live="polite"></div><div id="pdfRenderArea" style="position:fixed; top:-10000px; left:-10000px; z-index:-1;"></div><div class="info-overlay" id="infoOverlay" onclick="if(event.target===this)closeInfoOverlay()"><div class="info-sheet"><div class="info-sheet-header"><div class="info-sheet-title" id="infoTitle">القائمة</div><button class="info-close-btn" onclick="closeInfoOverlay()">✕</button></div><div id="infoMenuView"><div class="info-menu-list"><button class="info-menu-item" onclick="openInstallInstructions()" data-i18n="menu_install">طريقة تثبيت الموقع على الشاشة الرئيسية <span class="arrow">›</span></button><a class="info-menu-item" href="/currency-converter.html" style="text-decoration:none" data-i18n="menu_currency">محول العملات <span class="arrow">›</span></a><a class="info-menu-item" href="/calculator.html" style="text-decoration:none" data-i18n="menu_calculator">حاسبة <span class="arrow">›</span></a><a class="info-menu-item" href="/about.html" style="text-decoration:none" data-i18n="menu_about">
 من نحن <span class="arrow">›</span></a><a class="info-menu-item" href="/article.html" style="text-decoration:none" data-i18n="menu_article">
 المقال <span class="arrow">›</span></a><a class="info-menu-item" href="/blog.html" style="text-decoration:none" data-i18n="menu_blog">
 المدونة <span class="arrow">›</span></a><a class="info-menu-item" href="/books.html" style="text-decoration:none" data-i18n="menu_books">
@@ -1238,6 +1274,7 @@ sec_recurring_income: 'الدخل المتكرر',
 sec_appearance: 'المظهر',
 sec_currency: 'العملة',
 sec_backup: 'نسخ احتياطي واستعادة',
+sec_pin: 'الرمز السري',
 btn_export_backup: '⬇ تصدير نسخة احتياطية (JSON)',
 btn_import_backup: '⬆ استيراد نسخة احتياطية',
 theme_dark: 'داكن',
@@ -1347,6 +1384,7 @@ sec_recurring_income: 'Recurring Income',
 sec_appearance: 'Appearance',
 sec_currency: 'Currency',
 sec_backup: 'Backup & Restore',
+sec_pin: 'Passcode',
 btn_export_backup: '⬇ Export Backup (JSON)',
 btn_import_backup: '⬆ Import Backup',
 theme_dark: 'Dark',
@@ -2000,7 +2038,9 @@ if (chartTitles[2]) chartTitles[2].textContent = t.chart_compare;
 const setTitles = document.querySelectorAll('#panel-settings .settings-item-title');
 if (setTitles[0]) setTitles[0].textContent = t.sec_appearance;
 if (setTitles[1]) setTitles[1].textContent = t.sec_currency;
-if (setTitles[2]) setTitles[2].textContent = t.sec_backup;
+if (setTitles[2]) setTitles[2].textContent = t.sec_pin;
+if (setTitles[3]) setTitles[3].textContent = t.sec_backup;
+updatePinSettingsUI();
 const themeBtns = document.querySelectorAll('.theme-toggle button');
 if (themeBtns[0]) themeBtns[0].textContent = t.theme_dark;
 if (themeBtns[1]) themeBtns[1].textContent = t.theme_light;
@@ -2291,9 +2331,219 @@ originalBackToInfoMenu();
 document.getElementById('infoTitle').textContent = I18N[getLang()].info_menu;
 };
 
+const PIN_LOCK_KEY = 'qintar_pin_lock_v1';
+const PIN_HASH_ITERATIONS = 120000;
+let pinAction = null;
+let pinVerifyBusy = false;
+function readPinConfig() {
+  try {
+    const config = JSON.parse(localStorage.getItem(PIN_LOCK_KEY) || 'null');
+    if (config && config.enabled === true && typeof config.salt === 'string' && typeof config.hash === 'string') return config;
+  } catch (_) {}
+  return { enabled: false };
+}
+function pinText(ar, en) { return getLang() === 'en' ? en : ar; }
+function normalizePinInput(input) { input.value = input.value.replace(/[^0-9]/g, '').slice(0, 4); }
+function bytesToHex(bytes) { return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join(''); }
+function hexToBytes(hex) { return new Uint8Array((hex.match(/.{1,2}/g) || []).map(part => parseInt(part, 16))); }
+async function derivePinHash(pin, saltHex, rounds = PIN_HASH_ITERATIONS) {
+  if (!window.crypto || !crypto.subtle || !crypto.getRandomValues) throw new Error('PIN_CRYPTO_UNAVAILABLE');
+  const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: hexToBytes(saltHex), iterations: rounds, hash: 'SHA-256' }, material, 256);
+  return bytesToHex(bits);
+}
+function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  let mismatch = a.length ^ b.length;
+  const max = Math.max(a.length, b.length);
+  for (let i = 0; i < max; i++) mismatch |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return mismatch === 0;
+}
+async function verifyPin(pin, config) {
+  const rounds = Math.max(60000, Math.min(Number(config.iterations) || PIN_HASH_ITERATIONS, 250000));
+  return safeEqual(await derivePinHash(pin, config.salt, rounds), config.hash);
+}
+function clearPinFields() {
+  ['pinNewInput', 'pinConfirmInput', 'pinCurrentInput', 'pinGateInput'].forEach(id => {
+    const input = document.getElementById(id);
+    if (input) input.value = '';
+  });
+}
+function updatePinSettingsUI() {
+  const config = readPinConfig();
+  const toggle = document.getElementById('pinLockToggle');
+  const form = document.getElementById('pinConfigForm');
+  const newFields = document.getElementById('pinNewFields');
+  const currentFields = document.getElementById('pinCurrentFields');
+  const saveButton = document.getElementById('pinSaveButton');
+  const disableButton = document.getElementById('pinDisableButton');
+  const cancelButton = document.getElementById('pinCancelButton');
+  if (!toggle || !form) return;
+  const isEnabled = config.enabled === true;
+  toggle.checked = isEnabled || pinAction === 'enable';
+  document.getElementById('pinLockState').textContent = isEnabled
+    ? pinText('مفعل', 'On')
+    : (pinAction === 'enable' ? pinText('قيد الإعداد', 'Setting up') : pinText('غير مفعل', 'Off'));
+  document.getElementById('pinLockDescription').textContent = pinText(
+    'قفل محلي اختياري لواجهة التطبيق. لا يشفر سجلاتك ولا يحميها من فحص تخزين المتصفح. لا توجد استعادة للرمز؛ قد يتطلب نسيانه حذف بيانات الموقع المحلية.',
+    'Optional local interface lock. It does not encrypt records or prevent inspection of browser storage. There is no passcode recovery; forgetting it may require deleting the site data stored in this browser.'
+  );
+  form.hidden = !pinAction;
+  newFields.hidden = pinAction !== 'enable';
+  currentFields.hidden = pinAction !== 'disable';
+  saveButton.hidden = pinAction !== 'enable';
+  disableButton.hidden = pinAction !== 'disable';
+  cancelButton.hidden = !pinAction;
+  document.getElementById('pinNewLabel').textContent = pinText('أنشئ رمزاً من 4 أرقام', 'Create a 4-digit passcode');
+  document.getElementById('pinConfirmLabel').textContent = pinText('أعد إدخال الرمز', 'Confirm the passcode');
+  document.getElementById('pinCurrentLabel').textContent = pinText('أدخل الرمز الحالي لإيقافه', 'Enter the current passcode to turn it off');
+  saveButton.textContent = pinText('حفظ وتفعيل الرمز', 'Save and enable passcode');
+  disableButton.textContent = pinText('تأكيد إيقاف الرمز', 'Confirm and turn off');
+  cancelButton.textContent = pinText('إلغاء', 'Cancel');
+  const message = document.getElementById('pinSettingsMessage');
+  if (message && !pinAction) message.textContent = '';
+  updatePinGateLanguage();
+}
+function updatePinGateLanguage() {
+  const gate = document.getElementById('pinGate');
+  if (!gate) return;
+  const en = getLang() === 'en';
+  gate.dir = en ? 'ltr' : 'rtl';
+  document.getElementById('pinGateTitle').textContent = pinText('قِنطار محمي', 'Qintar is locked');
+  document.getElementById('pinGateHelp').textContent = pinText('أدخل الرمز السري المكوّن من 4 أرقام للمتابعة.', 'Enter your 4-digit passcode to continue.');
+  document.getElementById('pinGateLabel').textContent = pinText('الرمز السري', 'Passcode');
+  document.getElementById('pinGateSubmit').textContent = pinText('فتح قِنطار', 'Unlock Qintar');
+  document.getElementById('pinGateSecurityNote').textContent = pinText(
+    'هذا قفل واجهة محلي فقط؛ لا يشفر البيانات ولا يمنع فحص تخزين المتصفح. لا توجد استعادة للرمز.',
+    'This is a local interface lock only. It does not encrypt data or prevent browser-storage inspection. There is no passcode recovery.'
+  );
+  document.getElementById('pinGateInput').setAttribute('aria-label', pinText('الرمز السري المكون من أربعة أرقام', 'Four-digit passcode'));
+}
+function handlePinToggle() {
+  const config = readPinConfig();
+  const toggle = document.getElementById('pinLockToggle');
+  const message = document.getElementById('pinSettingsMessage');
+  if (message) message.textContent = '';
+  clearPinFields();
+  if (config.enabled) {
+    if (!toggle.checked) {
+      toggle.checked = true;
+      pinAction = 'disable';
+    } else {
+      pinAction = null;
+    }
+  } else {
+    pinAction = toggle.checked ? 'enable' : null;
+  }
+  updatePinSettingsUI();
+  if (pinAction === 'enable') document.getElementById('pinNewInput').focus();
+  if (pinAction === 'disable') document.getElementById('pinCurrentInput').focus();
+}
+function cancelPinChange() {
+  pinAction = null;
+  clearPinFields();
+  updatePinSettingsUI();
+}
+async function saveNewPin() {
+  const pin = document.getElementById('pinNewInput').value;
+  const confirmation = document.getElementById('pinConfirmInput').value;
+  const message = document.getElementById('pinSettingsMessage');
+  if (!/^\d{4}$/.test(pin)) {
+    message.textContent = pinText('اكتب أربعة أرقام بالضبط.', 'Enter exactly four digits.');
+    return;
+  }
+  if (pin !== confirmation) {
+    message.textContent = pinText('الرمزان غير متطابقين.', 'The passcodes do not match.');
+    document.getElementById('pinConfirmInput').focus();
+    return;
+  }
+  try {
+    const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+    const salt = bytesToHex(saltBytes);
+    const hash = await derivePinHash(pin, salt, PIN_HASH_ITERATIONS);
+    localStorage.setItem(PIN_LOCK_KEY, JSON.stringify({ enabled: true, salt, hash, iterations: PIN_HASH_ITERATIONS, version: 1 }));
+    pinAction = null;
+    clearPinFields();
+    updatePinSettingsUI();
+    showToast(pinText('تم تفعيل الرمز السري؛ أدخله لمتابعة الاستخدام.', 'Passcode enabled. Enter it to continue.'));
+    lockQintar();
+  } catch (error) {
+    message.textContent = pinText('تعذر حفظ الرمز على هذا المتصفح الآمن. تأكد من الاتصال عبر HTTPS ثم أعد المحاولة.', 'Could not save the passcode in this secure browser context. Use HTTPS and try again.');
+  }
+}
+async function confirmDisablePin() {
+  const config = readPinConfig();
+  const currentPin = document.getElementById('pinCurrentInput').value;
+  const message = document.getElementById('pinSettingsMessage');
+  if (!/^\d{4}$/.test(currentPin)) {
+    message.textContent = pinText('أدخل الرمز الحالي المكوّن من أربعة أرقام.', 'Enter the current four-digit passcode.');
+    return;
+  }
+  try {
+    if (!await verifyPin(currentPin, config)) {
+      message.textContent = pinText('الرمز الحالي غير صحيح.', 'The current passcode is incorrect.');
+      document.getElementById('pinCurrentInput').focus();
+      return;
+    }
+    localStorage.removeItem(PIN_LOCK_KEY);
+    pinAction = null;
+    clearPinFields();
+    updatePinSettingsUI();
+    showToast(pinText('تم إيقاف الرمز السري.', 'Passcode disabled.'));
+  } catch (_) {
+    message.textContent = pinText('تعذر التحقق من الرمز على هذا المتصفح.', 'Could not verify the passcode in this browser.');
+  }
+}
+function lockQintar() {
+  const gate = document.getElementById('pinGate');
+  document.documentElement.classList.add('pin-locked');
+  gate.classList.add('show');
+  document.getElementById('pinGateError').textContent = '';
+  setTimeout(() => document.getElementById('pinGateInput').focus(), 0);
+}
+function initPinLock() {
+  const config = readPinConfig();
+  document.documentElement.classList.remove('pin-lock-pending');
+  if (config.enabled && config.salt && config.hash) {
+    lockQintar();
+  } else {
+    document.documentElement.classList.remove('pin-locked');
+    document.getElementById('pinGate').classList.remove('show');
+  }
+  updatePinSettingsUI();
+}
+async function unlockWithPin(event) {
+  event.preventDefault();
+  if (pinVerifyBusy) return;
+  pinVerifyBusy = true;
+  const button = document.getElementById('pinGateSubmit');
+  const error = document.getElementById('pinGateError');
+  const pin = document.getElementById('pinGateInput').value;
+  const config = readPinConfig();
+  button.disabled = true;
+  error.textContent = pinText('جارٍ التحقق…', 'Checking…');
+  try {
+    if (!/^\d{4}$/.test(pin) || !config.enabled || !await verifyPin(pin, config)) {
+      error.textContent = pinText('الرمز غير صحيح. حاول مرة أخرى.', 'Incorrect passcode. Try again.');
+      document.getElementById('pinGateInput').value = '';
+      document.getElementById('pinGateInput').focus();
+      return;
+    }
+    document.documentElement.classList.remove('pin-locked', 'pin-lock-pending');
+    document.getElementById('pinGate').classList.remove('show');
+    document.getElementById('pinGateInput').value = '';
+  } catch (_) {
+    error.textContent = pinText('تعذر التحقق. افتح الصفحة عبر HTTPS ثم أعد المحاولة.', 'Verification failed. Open the page over HTTPS and try again.');
+  } finally {
+    button.disabled = false;
+    pinVerifyBusy = false;
+  }
+}
+
 // Init lang on load
 if (!data.settings.lang) data.settings.lang = 'ar';
 applyLang();
+initPinLock();
 
 </script>
      <style>
